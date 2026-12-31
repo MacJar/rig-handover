@@ -20,6 +20,7 @@ export function createApp(config: RigConfig = loadConfig()) {
     ),
   );
 
+  // Page and JSON come from the same readNight: they never disagree (ADR 0001).
   app.get('/digest/:night', (c) => {
     const night = readNight(config.runsDir, c.req.param('night'));
     if (!night) return c.notFound();
@@ -28,6 +29,12 @@ export function createApp(config: RigConfig = loadConfig()) {
         <Digest night={night} />
       </Layout>,
     );
+  });
+
+  app.get('/api/digest/:night', (c) => {
+    const night = readNight(config.runsDir, c.req.param('night'));
+    if (!night) return c.json({ error: 'no such night' }, 404);
+    return c.json(night);
   });
 
   return app;
